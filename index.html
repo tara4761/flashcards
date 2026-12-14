@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StarFlash â€” Math &amp; Reading Flash Cards</title>
+  <title>StarFlash — Math &amp; Reading Flash Cards</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -14,20 +14,20 @@
     <!-- Top Header -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-star" aria-hidden="true">â˜…</span>
+        <span class="brand-star" aria-hidden="true">★</span>
         <div>
           <h1>StarFlash</h1>
-          <p class="brand-sub">10 Levels Â· 50 Cards Each</p>
+          <p class="brand-sub">10 Levels · 50 Cards Each</p>
         </div>
       </div>
 
       <nav class="subject-tabs" aria-label="Choose subject">
         <button class="subject-tab active" data-subject="addition" type="button">
-          <span class="tab-icon" aria-hidden="true">ï¼‹</span>
+          <span class="tab-icon" aria-hidden="true">＋</span>
           <span>Addition</span>
         </button>
         <button class="subject-tab" data-subject="subtraction" type="button">
-          <span class="tab-icon" aria-hidden="true">âˆ’</span>
+          <span class="tab-icon" aria-hidden="true">−</span>
           <span>Subtraction</span>
         </button>
         <button class="subject-tab" data-subject="reading" type="button">
@@ -36,9 +36,10 @@
         </button>
       </nav>
 
-      <div class="header-actions">`n        <a href="vehicle-math-game.html" class="btn btn-primary" style="text-decoration:none">🚗 Vehicle Math</a>
+      <div class="header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="vehicle-math-game.html" class="btn btn-primary" style="text-decoration:none">🚗 Vehicle Math</a>
         <button id="btn-print-open" class="btn btn-outline" type="button" title="Print this level's 50 cards">
-          ðŸ–¨ï¸ Print Level
+          🖨️ Print Level
         </button>
       </div>
     </header>
@@ -46,8 +47,8 @@
     <!-- Level Selector Bar -->
     <section class="level-strip-wrap" aria-label="Choose level">
       <div class="level-strip-header">
-        <span class="section-label">Select Level (1â€“10)</span>
-        <span id="total-stars" class="stars-badge">â˜… 0 / 500 Mastered</span>
+        <span class="section-label">Select Level (1–10)</span>
+        <span id="total-stars" class="stars-badge">★ 0 / 500 Mastered</span>
       </div>
       <div id="level-grid" class="level-grid"></div>
     </section>
@@ -61,16 +62,16 @@
         </div>
         <div class="banner-controls">
           <button id="btn-shuffle" class="btn btn-soft" type="button" title="Shuffle cards">
-            ðŸ”€ Shuffle
+            🔀 Shuffle
           </button>
           <button id="btn-filter-missed" class="btn btn-soft" type="button" title="Study only cards not yet mastered">
-            ðŸŽ¯ Unmastered Only
+            🎯 Unmastered Only
           </button>
           <button id="btn-toggle-dots" class="btn btn-soft" type="button" title="Show counting dots for small numbers">
-            ðŸ”µ Counting Dots
+            🔵 Counting Dots
           </button>
           <button id="btn-reset-level" class="btn btn-ghost" type="button" title="Reset mastery for this level">
-            â†º Reset
+            ↺ Reset
           </button>
         </div>
       </div>
@@ -89,24 +90,24 @@
         <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flash card. Click or press Space to flip.">
           <div class="card-face card-front">
             <div class="card-top-row">
-              <span id="card-badge-front" class="card-badge">Level 1 Â· #1</span>
-              <span id="card-status-dot" class="status-pill hidden">â˜… Mastered</span>
+              <span id="card-badge-front" class="card-badge">Level 1 · #1</span>
+              <span id="card-status-dot" class="status-pill hidden">★ Mastered</span>
               <button id="btn-speak-front" class="btn-speak" type="button" title="Read aloud (S)" aria-label="Read aloud">
-                ðŸ”Š
+                🔊
               </button>
             </div>
             <div class="card-center">
               <div id="front-main" class="card-main-text">3 + 2</div>
               <div id="front-dots" class="dots-visual hidden" aria-hidden="true"></div>
             </div>
-            <div class="card-footer-hint">Tap card or press Space to flip â†»</div>
+            <div class="card-footer-hint">Tap card or press Space to flip ↻</div>
           </div>
 
           <div class="card-face card-back">
             <div class="card-top-row">
               <span id="card-badge-back" class="card-badge">Answer</span>
               <button id="btn-speak-back" class="btn-speak" type="button" title="Read answer aloud (S)" aria-label="Read answer aloud">
-                ðŸ”Š
+                🔊
               </button>
             </div>
             <div class="card-center">
@@ -114,45 +115,45 @@
               <div id="back-sub" class="card-sub-text">3 + 2 = 5</div>
               <div id="back-tip" class="card-tip-box">Start at 3 and count up 2.</div>
             </div>
-            <div class="card-footer-hint">Tap card to flip back â†º</div>
+            <div class="card-footer-hint">Tap card to flip back ↺</div>
           </div>
         </div>
       </div>
 
       <!-- Celebration Screen (hidden until end of deck) -->
       <div id="celebration-box" class="celebration-box hidden" aria-live="polite">
-        <div class="celebration-emoji" aria-hidden="true">ðŸŽ‰â­ðŸ†</div>
+        <div class="celebration-emoji" aria-hidden="true">🎉⭐🏆</div>
         <h3 id="celebration-title">Awesome Job!</h3>
         <p id="celebration-text">You finished all 50 cards in this set!</p>
         <div class="celebration-actions">
           <button id="btn-practice-again" class="btn btn-soft" type="button">Practice This Level Again</button>
           <button id="btn-practice-missed-now" class="btn btn-amber hidden" type="button">Practice Missed Cards</button>
-          <button id="btn-next-level" class="btn btn-primary" type="button">Next Level â†’</button>
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next Level →</button>
         </div>
       </div>
 
       <!-- Study Action Bar -->
       <div id="action-bar" class="action-bar">
         <button id="btn-prev" class="btn btn-nav" type="button" title="Previous card (Left Arrow)">
-          â† Prev
+          ← Prev
         </button>
 
         <div class="grade-buttons">
           <button id="btn-review" class="btn btn-amber" type="button" title="Mark to practice again (R)">
-            ðŸ” Practice Again
+            🔁 Practice Again
           </button>
           <button id="btn-got-it" class="btn btn-green" type="button" title="Mark mastered (G)">
-            â˜… Got It!
+            ★ Got It!
           </button>
         </div>
 
         <button id="btn-next" class="btn btn-nav" type="button" title="Next card (Right Arrow)">
-          Next â†’
+          Next →
         </button>
       </div>
 
       <p class="keyboard-hint">
-        Shortcuts: <kbd>Space</kbd> Flip Â· <kbd>â†</kbd>/<kbd>â†’</kbd> Navigate Â· <kbd>G</kbd> Got It Â· <kbd>R</kbd> Practice Again Â· <kbd>S</kbd> Speak
+        Shortcuts: <kbd>Space</kbd> Flip · <kbd>←</kbd>/<kbd>→</kbd> Navigate · <kbd>G</kbd> Got It · <kbd>R</kbd> Practice Again · <kbd>S</kbd> Speak
       </p>
     </main>
   </div>
@@ -161,8 +162,8 @@
   <div id="print-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="print-modal-title">ðŸ–¨ï¸ Print Flash Cards</h3>
-        <button id="btn-print-close" class="btn-icon-close" type="button" aria-label="Close">âœ•</button>
+        <h3 id="print-modal-title">🖨️ Print Flash Cards</h3>
+        <button id="btn-print-close" class="btn-icon-close" type="button" aria-label="Close">✕</button>
       </div>
       <p id="print-modal-desc" class="modal-desc">
         Ready to print all 50 cards for this level!
@@ -173,7 +174,7 @@
           <input type="radio" name="print-layout" value="foldable" checked />
           <div>
             <strong>Foldable Cards (Recommended)</strong>
-            <span>Front &amp; back side-by-side (8 cards/page). Cut along dashed lines and fold in half â€” no double-sided printer alignment needed!</span>
+            <span>Front &amp; back side-by-side (8 cards/page). Cut along dashed lines and fold in half — no double-sided printer alignment needed!</span>
           </div>
         </label>
         <label class="print-option">
@@ -187,7 +188,7 @@
 
       <div class="modal-footer">
         <button id="btn-print-cancel" class="btn btn-soft" type="button">Cancel</button>
-        <button id="btn-print-now" class="btn btn-primary" type="button">ðŸ–¨ï¸ Print Now</button>
+        <button id="btn-print-now" class="btn btn-primary" type="button">🖨️ Print Now</button>
       </div>
     </div>
   </div>
@@ -200,4 +201,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
