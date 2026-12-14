@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbo Math — Cars, Trucks &amp; Motorcycles Math Game</title>
+  <style>
+    :root {
+      --background: #f0f9ff;
+      --card: #ffffff;
+      --card-border: #bae6fd;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #f97316;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .wrap { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
+    .top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 2px solid var(--card-border); border-radius: 18px; padding: 12px 16px;
+    }
+    .title { font-size: 1.35rem; font-weight: 900; margin: 0; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button, select {
+      font-family: inherit; font-weight: 800; font-size: 0.92rem; border-radius: 12px;
+      padding: 8px 12px; border: 2px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pill { padding: 6px 12px; border-radius: 999px; background: var(--secondary); font-weight: 900; font-size: 0.9rem; }
+    .prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+    .story { font-size: 0.95rem; font-weight: 800; color: var(--muted-foreground); }
+    .eq { font-size: 2.3rem; font-weight: 900; margin-top: 2px; }
+    .eq .qmark { color: var(--primary); }
+    .eq .solved { color: var(--success); }
+    .stage-card {
+      position: relative; background: var(--card); border: 3px solid var(--card-border);
+      border-radius: 22px; padding: 18px; overflow: hidden; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    .stage { min-height: 170px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+    .lane-group {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px; border-radius: 16px; background: #f8fafc; border: 2px solid #e2e8f0;
+    }
+    .lane-group.away-box { background: transparent; border-style: dashed; }
+    .plus-sign { font-size: 2rem; font-weight: 900; color: var(--primary); }
+    .veh-btn {
+      position: relative; border: none; background: transparent; padding: 4px; border-radius: 12px;
+      transition: transform 0.16s ease, opacity 0.25s ease;
+    }
+    .veh-btn:hover { transform: translateY(-3px) scale(1.08); }
+    .veh-btn svg { width: 62px; height: 40px; display: block; }
+    .veh-away { opacity: 0.3; transform: translateX(8px) scale(0.92); filter: grayscale(0.6); }
+    .badge {
+      position: absolute; top: -4px; right: -2px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hidden { display: none !important; }
+    .road-dashes {
+      margin-top: 14px; height: 6px; border-radius: 99px; opacity: 0.7;
+      background-image: repeating-linear-gradient(to right, var(--warning) 0 22px, transparent 22px 40px);
+    }
+    .stage-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; color: var(--muted-foreground); }
+    .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .choice-btn {
+      padding: 16px 8px; font-size: 1.7rem; font-weight: 900; border-radius: 16px;
+      border: 3px solid var(--card-border); background: var(--card); transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(255, 255, 255, 0.94); z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px;
+    }
+    .overlay-msg { font-size: 1.5rem; font-weight: 900; color: var(--success); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); padding: 10px 20px; font-size: 1rem; }
+    @keyframes popBounce { 0% { transform: scale(1); } 40% { transform: scale(1.22) translateY(-4px); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes zoomAcross { 0% { transform: translateX(-60px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(260px); opacity: 0; } }
+    .anim-pop { animation: popBounce 0.35s ease; }
+    .anim-shake { animation: shake 0.32s ease; }
+    .anim-zoom { animation: zoomAcross 0.9s ease-in-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1 class="title">🏁 Turbo Math Garage</h1>
+      <div class="row">
+        <button data-mode="addition" type="button" class="mode-btn">＋ Add</button>
+        <button data-mode="subtraction" type="button" class="mode-btn">− Subtract</button>
+        <button data-mode="mixed" type="button" class="mode-btn">🏁 Mix</button>
+        <select id="level-sel" aria-label="Difficulty level">
+          <option value="1">L1: Within 5</option>
+          <option value="2" selected>L2: Within 10</option>
+          <option value="3">L3: Within 12</option>
+          <option value="4">L4: Within 15</option>
+          <option value="5">L5: Within 20</option>
+        </select>
+        <span id="score-pill" class="pill">⭐ 0</span>
+        <span id="streak-pill" class="pill">🔥 0</span>
+      </div>
+    </div>
+
+    <div class="prompt-row">
+      <div>
+        <div id="story-line" class="story">Tap each vehicle to count!</div>
+        <div id="equation-line" class="eq">3 + 2 = <span class="qmark">?</span></div>
+      </div>
+      <div class="row">
+        <button id="btn-count-reset" type="button">↺ Reset Count</button>
+        <button id="btn-speak" type="button">🔊 Read Aloud</button>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div id="visual-stage" class="stage"></div>
+      <div class="road-dashes"></div>
+      <div class="stage-foot">
+        <span id="count-readout">Tap any car, truck, or motorcycle to count!</span>
+        <button id="btn-drive-toggle" type="button" class="hidden">💨 Drive Away</button>
+      </div>
+      <div id="zoom-banner" class="overlay hidden">
+        <div id="zoom-vehicle" class="anim-zoom"></div>
+        <div id="zoom-msg" class="overlay-msg">Vroom!</div>
+        <button id="btn-next-q" type="button" class="btn-primary">Next Race →</button>
+      </div>
+    </div>
+
+    <div id="choices-grid" class="choices"></div>
+  </div>
+
+  <script>
+    (function () {
+      function svgCar(color) {
+        return `<svg viewBox="0 0 64 38" aria-hidden="true"><path d="M10 22 L16 11 Q19 8 24 8 L40 8 Q45 8 48 12 L54 20 Q58 21 58 26 L58 29 Q58 31 55 31 L9 31 Q6 31 6 28 L6 25 Q6 22 10 22 Z" fill="${color}"/><path d="M19 19 L23 11 L39 11 L45 19 Z" fill="#e0f2fe"/><rect x="29" y="11" width="2.5" height="8" fill="${color}"/><rect x="53" y="22" width="4" height="3.5" rx="1" fill="#fde047"/><circle cx="18" cy="31" r="6" fill="#1f2937"/><circle cx="18" cy="31" r="2.6" fill="#e5e7eb"/><circle cx="47" cy="31" r="6" fill="#1f2937"/><circle cx="47" cy="31" r="2.6" fill="#e5e7eb"/></svg>`;
+      }
+      function svgTruck(color) {
+        return `<svg viewBox="0 0 68 40" aria-hidden="true"><rect x="5" y="16" width="32" height="15" rx="2.5" fill="${color}"/><path d="M36 10 L50 10 Q54 10 56 14 L60 21 Q62 22 62 26 L62 31 L36 31 Z" fill="${color}"/><path d="M40 13 L49 13 Q52 13 53 16 L55 20 L40 20 Z" fill="#e0f2fe"/><rect x="9" y="12" width="24" height="5" rx="1.5" fill="${color}" opacity="0.72"/><rect x="57" y="23" width="4" height="3.5" rx="1" fill="#fde047"/><circle cx="17" cy="32" r="6.2" fill="#1f2937"/><circle cx="17" cy="32" r="2.6" fill="#e5e7eb"/><circle cx="51" cy="32" r="6.2" fill="#1f2937"/><circle cx="51" cy="32" r="2.6" fill="#e5e7eb"/></svg>`;
+      }
+      function svgMoto(color) {
+        return `<svg viewBox="0 0 64 38" aria-hidden="true"><circle cx="14" cy="29" r="7" fill="#1f2937"/><circle cx="14" cy="29" r="3" fill="#e5e7eb"/><circle cx="50" cy="29" r="7" fill="#1f2937"/><circle cx="50" cy="29" r="3" fill="#e5e7eb"/><path d="M14 29 L26 21 L39 21 L50 29" stroke="#4b5563" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M21 19 Q29 14 40 16 L47 21 L32 24 Z" fill="${color}"/><path d="M39 16 L43 9 L48 9" stroke="#374151" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 20 L25 18 L27 21 L18 22 Z" fill="#374151"/><circle cx="48" cy="14" r="2.8" fill="#fde047"/></svg>`;
+      }
+
+      const VEHICLES = [
+        { singular: "car", plural: "cars", svg: () => svgCar("#ef4444") },
+        { singular: "truck", plural: "trucks", svg: () => svgTruck("#0ea5e9") },
+        { singular: "motorcycle", plural: "motorcycles", svg: () => svgMoto("#a855f7") },
+        { singular: "race car", plural: "race cars", svg: () => svgCar("#f97316") },
+        { singular: "pickup truck", plural: "pickup trucks", svg: () => svgTruck("#10b981") },
+        { singular: "dirt bike", plural: "dirt bikes", svg: () => svgMoto("#eab308") }
+      ];
+      const LEVEL_MAX = { 1: 5, 2: 10, 3: 12, 4: 15, 5: 20 };
+      const state = { mode: "addition", level: 2, score: 0, streak: 0, q: null, countedIds: new Set(), droveAway: true, solved: false };
+      const $ = id => document.getElementById(id);
+      const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const nameOf = (v, n) => (n === 1 ? v.singular : v.plural);
+
+      function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      }
+
+      function generateQuestion() {
+        const maxVal = LEVEL_MAX[state.level] || 10;
+        const op = state.mode === "mixed" ? (Math.random() < 0.5 ? "+" : "−") : (state.mode === "addition" ? "+" : "−");
+        const i = randInt(0, VEHICLES.length - 1);
+        let j = randInt(0, VEHICLES.length - 1);
+        while (j === i) j = randInt(0, VEHICLES.length - 1);
+        const [v1, v2] = [VEHICLES[i], VEHICLES[j]];
+        let a, b, answer;
+        if (op === "+") {
+          const target = randInt(state.level === 1 ? 2 : Math.max(3, Math.floor(maxVal * 0.45)), maxVal);
+          a = randInt(1, target - 1);
+          b = target - a;
+          answer = target;
+        } else {
+          a = randInt(state.level === 1 ? 2 : Math.max(4, Math.floor(maxVal * 0.5)), maxVal);
+          b = randInt(1, a - 1);
+          answer = a - b;
+        }
+        const choices = new Set([answer]);
+        let g = 0;
+        while (choices.size < 4 && g < 40) {
+          g++;
+          const cand = answer + randInt(-3, 3);
+          if (cand >= 0 && cand <= maxVal + 2 && cand !== answer) choices.add(cand);
+        }
+        while (choices.size < 4) choices.add(choices.size);
+        state.q = { op, a, b, answer, v1, v2, choices: Array.from(choices).sort(() => Math.random() - 0.5) };
+        state.countedIds.clear();
+        state.droveAway = true;
+        state.solved = false;
+        render();
+      }
+
+      function makeTile(v, id, isAway) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "veh-btn" + (isAway ? " veh-away" : "");
+        btn.innerHTML = v.svg();
+        const badge = document.createElement("span");
+        badge.className = "badge hidden";
+        btn.appendChild(badge);
+        btn.addEventListener("click", () => {
+          if (isAway && state.droveAway) return;
+          btn.classList.remove("anim-pop");
+          void btn.offsetWidth;
+          btn.classList.add("anim-pop");
+          if (!state.countedIds.has(id)) {
+            state.countedIds.add(id);
+            badge.textContent = state.countedIds.size;
+            badge.classList.remove("hidden");
+            $("count-readout").textContent = "Counted: " + state.countedIds.size;
+            speak(String(state.countedIds.size));
+          } else {
+            speak(badge.textContent);
+          }
+        });
+        return btn;
+      }
+
+      function renderVisuals() {
+        const stage = $("visual-stage");
+        stage.innerHTML = "";
+        const q = state.q;
+        if (q.op === "+") {
+          $("btn-drive-toggle").classList.add("hidden");
+          const g1 = document.createElement("div"); g1.className = "lane-group";
+          for (let i = 0; i < q.a; i++) g1.appendChild(makeTile(q.v1, "a" + i, false));
+          const plus = document.createElement("div"); plus.className = "plus-sign"; plus.textContent = "+";
+          const g2 = document.createElement("div"); g2.className = "lane-group";
+          for (let i = 0; i < q.b; i++) g2.appendChild(makeTile(q.v2, "b" + i, false));
+          stage.append(g1, plus, g2);
+        } else {
+          $("btn-drive-toggle").classList.remove("hidden");
+          $("btn-drive-toggle").textContent = state.droveAway ? "↩ Park All Back" : "💨 Drive Away";
+          const gStay = document.createElement("div"); gStay.className = "lane-group";
+          for (let i = 0; i < q.a - q.b; i++) gStay.appendChild(makeTile(q.v1, "s" + i, false));
+          const gAway = document.createElement("div"); gAway.className = "lane-group away-box";
+          for (let i = 0; i < q.b; i++) gAway.appendChild(makeTile(q.v1, "d" + i, state.droveAway));
+          stage.append(gStay, gAway);
+        }
+      }
+
+      function renderChoices() {
+        const grid = $("choices-grid");
+        grid.innerHTML = "";
+        const q = state.q;
+        q.choices.forEach(val => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = val;
+          btn.addEventListener("click", () => {
+            if (state.solved) return;
+            if (val === q.answer) {
+              state.solved = true; state.score++; state.streak++;
+              $("score-pill").textContent = "⭐ " + state.score;
+              $("streak-pill").textContent = "🔥 " + state.streak;
+              const opWord = q.op === "+" ? "plus" : "minus";
+              $("equation-line").innerHTML = `${q.a} ${q.op} ${q.b} = <span class="solved">${q.answer}</span>`;
+              $("zoom-vehicle").innerHTML = q.v1.svg();
+              $("zoom-msg").textContent = `Vroom! ${q.a} ${q.op} ${q.b} = ${q.answer}!`;
+              $("zoom-banner").classList.remove("hidden");
+              speak(`Awesome! ${q.a} ${opWord} ${q.b} equals ${q.answer}!`);
+            } else {
+              state.streak = 0;
+              $("streak-pill").textContent = "🔥 0";
+              btn.classList.add("anim-shake");
+              btn.style.borderColor = "var(--error)";
+              btn.style.opacity = "0.5";
+              btn.disabled = true;
+              $("count-readout").textContent = "Almost! Tap each vehicle to count!";
+              speak("Try counting the vehicles!");
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function render() {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+        const q = state.q;
+        $("zoom-banner").classList.add("hidden");
+        $("equation-line").innerHTML = `${q.a} ${q.op} ${q.b} = <span class="qmark">?</span>`;
+        $("story-line").textContent = q.op === "+"
+          ? `${q.a} ${nameOf(q.v1, q.a)} + ${q.b} ${nameOf(q.v2, q.b)} — how many in all?`
+          : `${q.a} ${nameOf(q.v1, q.a)} parked, ${q.b} drove away — how many left?`;
+        $("count-readout").textContent = q.op === "+" ? "Tap each vehicle to count them all!" : "Tap the parked vehicles left on the road to count!";
+        renderVisuals();
+        renderChoices();
+      }
+
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => { state.mode = b.dataset.mode; generateQuestion(); }));
+      $("level-sel").addEventListener("change", e => { state.level = Number(e.target.value); generateQuestion(); });
+      $("btn-count-reset").addEventListener("click", () => { state.countedIds.clear(); renderVisuals(); $("count-readout").textContent = "Count reset! Tap vehicles to count."; });
+      $("btn-drive-toggle").addEventListener("click", () => { state.droveAway = !state.droveAway; state.countedIds.clear(); renderVisuals(); });
+      $("btn-speak").addEventListener("click", () => {
+        const q = state.q;
+        speak(q.op === "+"
+          ? `${q.a} ${nameOf(q.v1, q.a)} plus ${q.b} ${nameOf(q.v2, q.b)}. How many vehicles in all?`
+          : `${q.a} ${nameOf(q.v1, q.a)} were parked, and ${q.b} drove away. How many are left?`);
+      });
+      $("btn-next-q").addEventListener("click", generateQuestion);
+      generateQuestion();
+    })();
+  </script>
+</body>
+</html>
